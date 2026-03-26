@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TennisConnect</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f2f2;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav {
+      background-color: #2e7d32;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    nav .logo {
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      margin-right: 10px;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+      padding: 5px 10px;
+      border-radius: 4px;
+    }
+
+    nav a:hover {
+      background-color: rgba(255,255,255,0.2);
+    }
+
+    nav a.active {
+      background-color: white;
+      color: #2e7d32;
+      font-weight: bold;
+    }
+
+    .page {
+      display: none;
+      padding: 20px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    h1 {
+      font-size: 22px;
+      color: #2e7d32;
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      font-size: 18px;
+      color: #333;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 6px;
+    }
+
+    p {
+      font-size: 14px;
+      color: #555;
+      margin: 4px 0;
+    }
+
+    /* filters */
+    .filter-bar {
+      margin-bottom: 16px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filter-bar label {
+      font-size: 13px;
+      color: #444;
+    }
+
+    .filter-bar select,
+    .filter-bar input {
+      padding: 5px 8px;
+      border: 1px solid #bbb;
+      border-radius: 3px;
+      font-size: 13px;
+    }
+
+    /* cards */
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid #ccc;
+      border-left: 4px solid #2e7d32;
+      padding: 14px 16px;
+      border-radius: 3px;
+    }
+
+    .card h3 {
+      margin: 0 0 6px 0;
+      font-size: 15px;
+      color: #111;
+    }
+
+    .card p {
+      margin: 2px 0;
+      font-size: 13px;
+      color: #555;
+    }
+
+    .card-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .card-info { flex: 1; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 11px;
+      border-radius: 3px;
+      margin-top: 6px;
+      margin-right: 4px;
+      background-color: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #a5d6a7;
+    }
+
+    .badge.blue {
+      background-color: #e3f2fd;
+      color: #1565c0;
+      border-color: #90caf9;
+    }
+
+    .badge.orange {
+      background-color: #fff3e0;
+      color: #e65100;
+      border-color: #ffcc80;
+    }
+
+    .badge.gray {
+      background-color: #f5f5f5;
+      color: #777;
+      border-color: #ccc;
+    }
+
+    /* buttons */
+    button {
+      padding: 7px 14px;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 13px;
+      background-color: #2e7d32;
+      color: white;
+    }
+
+    button:hover {
+      background-color: #245f27;
+    }
+
+    button.cancel {
+      background-color: #999;
+      color: white;
+    }
+
+    button.cancel:hover {
+      background-color: #777;
+    }
+
+    /* empty state */
+    .empty {
+      text-align: center;
+      color: #999;
+      margin-top: 30px;
+      font-size: 14px;
+    }
+
+    /* table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      font-size: 13px;
+    }
+
+    th {
+      background-color: #2e7d32;
+      color: white;
+      text-align: left;
+      padding: 9px 12px;
+    }
+
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #eee;
+      color: #333;
+    }
+
+    tr:nth-child(even) td {
+      background-color: #f9f9f9;
+    }
+
+    /* modal */
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4);
+      z-index: 50;
+    }
+
+    .overlay.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-box {
+      background: white;
+      padding: 24px;
+      border-radius: 4px;
+      width: 340px;
+      border-top: 4px solid #2e7d32;
+    }
+
+    .modal-box h3 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      color: #2e7d32;
+    }
+
+    .modal-box label {
+      display: block;
+      font-size: 13px;
+      color: #444;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    .modal-box input,
+    .modal-box select,
+    .modal-box textarea {
+      width: 100%;
+      padding: 7px;
+      margin-top: 4px;
+      border: 1px solid #bbb;
+      border-radius: 3px;
+      font-size: 13px;
+      box-sizing: border-box;
+    }
+
+    .modal-box textarea {
+      height: 70px;
+      resize: vertical;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* profile box */
+    .profile-card {
+      background: white;
+      border: 1px solid #ccc;
+      padding: 20px;
+      max-width: 400px;
+      border-top: 4px solid #2e7d32;
+    }
+
+    .profile-card .name {
+      font-size: 18px;
+      font-weight: bold;
+      color: #111;
+      margin-bottom: 8px;
+    }
+
+    .profile-card .detail {
+      font-size: 13px;
+      color: #555;
+      margin: 4px 0;
+    }
+
+    /* toast */
+    #toast {
+      display: none;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2e7d32;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 3px;
+      font-size: 13px;
+      z-index: 100;
+    }
+
+    /* home hero */
+    .hero {
+      background-color: #2e7d32;
+      color: white;
+      padding: 24px 20px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      color: white;
+      margin: 0 0 6px;
+      font-size: 24px;
+    }
+
+    .hero p {
+      color: rgba(255,255,255,0.85);
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .home-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .home-link-card {
+      background: white;
+      border: 1px solid #ccc;
+      border-top: 3px solid #2e7d32;
+      padding: 14px;
+      cursor: pointer;
+    }
+
+    .home-link-card:hover {
+      background-color: #f0f9f0;
+    }
+
+    .home-link-card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      color: #2e7d32;
+    }
+
+    .home-link-card p {
+      margin: 0;
+      font-size: 13px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">TennisConnect</span>
+  <a href="#" class="active" onclick="showPage('home')">Home</a>
+  <a href="#" onclick="showPage('tournaments')">Tournaments</a>
+  <a href="#" onclick="showPage('players')">Find Players</a>
+  <a href="#" onclick="showPage('coaches')">Coaches</a>
+  <a href="#" onclick="showPage('rankings')">Rankings</a>
+  <a href="#" onclick="showPage('results')">Results</a>
+  <a href="#" onclick="showPage('profile')">My Profile</a>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="home">
+  <div class="hero">
+    <h1>Welcome to TennisConnect</h1>
+    <p>Find tournaments, hitting partners, coaches and more.</p>
+  </div>
+  <div class="home-links">
+    <div class="home-link-card" onclick="showPage('tournaments')">
+      <h3>Tournaments</h3>
+      <p>Browse upcoming tournaments and register online.</p>
+    </div>
+    <div class="home-link-card" onclick="showPage('players')">
+      <h3>Find Players</h3>
+      <p>Find hitting partners near you at your level.</p>
+    </div>
+    <div class="home-link-card" onclick="showPage('coaches')">
+      <h3>Coaches</h3>
+      <p>Find a coach for private lessons or group training.</p>
+    </div>
+    <div class="home-link-card" onclick="showPage('rankings')">
+      <h3>Rankings</h3>
+      <p>See national and regional player rankings.</p>
+    </div>
+    <div class="home-link-card" onclick="showPage('results')">
+      <h3>Results</h3>
+      <p>Check recent match results from tournaments.</p>
+    </div>
+    <div class="home-link-card" onclick="showPage('profile')">
+      <h3>My Profile</h3>
+      <p>Update your profile so others can find you.</p>
+    </div>
+  </div>
+</div>
+
+<!-- TOURNAMENTS -->
+<div class="page" id="tournaments">
+  <h1>Tournaments</h1>
+  <div class="filter-bar">
+    <label>Level:
+      <select id="tourneyLevel" onchange="renderTournaments()">
+        <option value="">All</option>
+        <option value="Beginner">Beginner</option>
+        <option value="Intermediate">Intermediate</option>
+        <option value="Advanced">Advanced</option>
+        <option value="Open">Open</option>
+      </select>
+    </label>
+    <label>Surface:
+      <select id="tourneySurface" onchange="renderTournaments()">
+        <option value="">All</option>
+        <option value="Clay">Clay</option>
+        <option value="Hard">Hard</option>
+        <option value="Grass">Grass</option>
+      </select>
+    </label>
+  </div>
+  <div class="card-list" id="tournamentList"></div>
+</div>
+
+<!-- PLAYERS -->
+<div class="page" id="players">
+  <h1>Find Hitting Partners</h1>
+  <div class="filter-bar">
+    <label>Level:
+      <select id="playerLevel" onchange="renderPlayers()">
+        <option value="">All</option>
+        <option value="Beginner">Beginner</option>
+        <option value="Intermediate">Intermediate</option>
+        <option value="Advanced">Advanced</option>
+      </select>
+    </label>
+    <label>City:
+      <input type="text" id="playerCity" placeholder="e.g. Paris" oninput="renderPlayers()" style="width:120px"/>
+    </label>
+  </div>
+  <div class="card-list" id="playerList"></div>
+</div>
+
+<!-- COACHES -->
+<div class="page" id="coaches">
+  <h1>Coaches</h1>
+  <div class="filter-bar">
+    <label>Specialty:
+      <select id="coachSpec" onchange="renderCoaches()">
+        <option value="">All</option>
+        <option value="Beginners">Beginners</option>
+        <option value="Kids">Kids</option>
+        <option value="Adults">Adults</option>
+        <option value="Competition">Competition</option>
+      </select>
+    </label>
+  </div>
+  <div class="card-list" id="coachList"></div>
+</div>
+
+<!-- RANKINGS -->
+<div class="page" id="rankings">
+  <h1>Rankings</h1>
+  <div class="filter-bar">
+    <label>Category:
+      <select id="rankCat" onchange="renderRankings()">
+        <option value="National">National</option>
+        <option value="Regional">Regional</option>
+        <option value="Junior">Junior</option>
+      </select>
+    </label>
+  </div>
+  <br/>
+  <table>
+    <thead>
+      <tr><th>Rank</th><th>Name</th><th>City</th><th>Points</th><th>Level</th></tr>
+    </thead>
+    <tbody id="rankingBody"></tbody>
+  </table>
+</div>
+
+<!-- RESULTS -->
+<div class="page" id="results">
+  <h1>Recent Results</h1>
+  <div id="resultsList"></div>
+</div>
+
+<!-- PROFILE -->
+<div class="page" id="profile">
+  <h1>My Profile</h1>
+  <br/>
+  <div class="profile-card">
+    <div class="name" id="profileName">Alex Dupont</div>
+    <div class="detail">City: <span id="profileCity">Paris</span></div>
+    <div class="detail">Level: <span id="profileLevel">Intermediate</span></div>
+    <div class="detail">Email: alex.dupont@email.com</div>
+    <div class="detail" style="margin-top:10px;">Tournaments played: <strong>4</strong></div>
+    <div class="detail">Connections: <strong>7</strong></div>
+    <br/>
+    <button onclick="openModal('editProfileModal')">Edit Profile</button>
+  </div>
+</div>
+
+<!-- MODAL: connect -->
+<div class="overlay" id="connectModal">
+  <div class="modal-box">
+    <h3 id="connectTitle">Send Request</h3>
+    <p id="connectSubtitle" style="font-size:13px;color:#666;margin-bottom:4px;"></p>
+    <label>Message</label>
+    <textarea id="connectMsg" placeholder="Hi! I would like to hit with you sometime."></textarea>
+    <label>Your level</label>
+    <select id="connectLevel">
+      <option>Beginner</option>
+      <option selected>Intermediate</option>
+      <option>Advanced</option>
+    </select>
+    <div class="modal-btns">
+      <button onclick="doConnect()">Send</button>
+      <button class="cancel" onclick="closeModal('connectModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: register -->
+<div class="overlay" id="registerModal">
+  <div class="modal-box">
+    <h3 id="registerTitle">Register</h3>
+    <label>Your Name</label>
+    <input type="text" id="regName" placeholder="Full name"/>
+    <label>Level</label>
+    <select id="regLevel">
+      <option>Beginner</option>
+      <option>Intermediate</option>
+      <option>Advanced</option>
+      <option>Open</option>
+    </select>
+    <label>Phone (optional)</label>
+    <input type="text" id="regPhone" placeholder="+33 6 ..."/>
+    <div class="modal-btns">
+      <button onclick="doRegister()">Register</button>
+      <button class="cancel" onclick="closeModal('registerModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: edit profile -->
+<div class="overlay" id="editProfileModal">
+  <div class="modal-box">
+    <h3>Edit Profile</h3>
+    <label>Name</label>
+    <input type="text" id="editName" value="Alex Dupont"/>
+    <label>City</label>
+    <input type="text" id="editCity" value="Paris"/>
+    <label>Level</label>
+    <select id="editLevel">
+      <option>Beginner</option>
+      <option selected>Intermediate</option>
+      <option>Advanced</option>
+    </select>
+    <div class="modal-btns">
+      <button onclick="doSaveProfile()">Save</button>
+      <button class="cancel" onclick="closeModal('editProfileModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+
+var tournaments = [
+  { name: "Paris Open Amateur", date: "April 12, 2026", city: "Paris", level: "Intermediate", surface: "Clay", spots: 8 },
+  { name: "Lyon Beginner Cup", date: "April 20, 2026", city: "Lyon", level: "Beginner", surface: "Hard", spots: 12 },
+  { name: "Marseille Masters", date: "May 3, 2026", city: "Marseille", level: "Advanced", surface: "Clay", spots: 4 },
+  { name: "Bordeaux Open", date: "May 10, 2026", city: "Bordeaux", level: "Open", surface: "Hard", spots: 16 },
+  { name: "Nice Grass Classic", date: "June 1, 2026", city: "Nice", level: "Intermediate", surface: "Grass", spots: 8 },
+  { name: "Toulouse Summer Cup", date: "June 15, 2026", city: "Toulouse", level: "Beginner", surface: "Clay", spots: 10 },
+  { name: "Strasbourg Indoor Cup", date: "July 4, 2026", city: "Strasbourg", level: "Open", surface: "Hard", spots: 6 }
+];
+
+var players = [
+  { name: "Marc Bernard", city: "Paris", level: "Intermediate", age: 27, hand: "Right-handed", note: "Available weekends" },
+  { name: "Sophie Laurent", city: "Lyon", level: "Beginner", age: 22, hand: "Left-handed", note: "Looking for morning sessions" },
+  { name: "Julien Moreau", city: "Paris", level: "Advanced", age: 31, hand: "Right-handed", note: "Plays 3 times a week" },
+  { name: "Emma Petit", city: "Marseille", level: "Intermediate", age: 25, hand: "Right-handed", note: "Can play on weekdays" },
+  { name: "Thomas Roux", city: "Bordeaux", level: "Beginner", age: 19, hand: "Right-handed", note: "Started 6 months ago" },
+  { name: "Clara Simon", city: "Paris", level: "Advanced", age: 29, hand: "Left-handed", note: "Former tournament player" },
+  { name: "Lucas Martin", city: "Nice", level: "Intermediate", age: 34, hand: "Right-handed", note: "Likes long rallies" },
+  { name: "Amelie Dubois", city: "Toulouse", level: "Beginner", age: 21, hand: "Right-handed", note: "Looking for a coach as well" }
+];
+
+var coaches = [
+  { name: "Pierre Lefort", city: "Paris", specialty: "Beginners", price: "35 euros/hr", exp: "8 years", certified: true },
+  { name: "Marie Fontaine", city: "Lyon", specialty: "Kids", price: "30 euros/hr", exp: "5 years", certified: true },
+  { name: "Jean-Luc Bertin", city: "Marseille", specialty: "Competition", price: "55 euros/hr", exp: "15 years", certified: true },
+  { name: "Sandra Vidal", city: "Paris", specialty: "Adults", price: "40 euros/hr", exp: "10 years", certified: true },
+  { name: "Remi Leclercq", city: "Bordeaux", specialty: "Beginners", price: "28 euros/hr", exp: "3 years", certified: false },
+  { name: "Nathalie Caron", city: "Nice", specialty: "Competition", price: "60 euros/hr", exp: "20 years", certified: true }
+];
+
+var rankings = {
+  National: [
+    { name: "Antoine Girard", city: "Paris", points: 2840, level: "Advanced" },
+    { name: "Lisa Mercier", city: "Lyon", points: 2610, level: "Advanced" },
+    { name: "Hugo Blanc", city: "Marseille", points: 2450, level: "Advanced" },
+    { name: "Camille Dumas", city: "Nice", points: 2200, level: "Advanced" },
+    { name: "Romain Perrin", city: "Bordeaux", points: 1980, level: "Advanced" },
+    { name: "Julie Faure", city: "Toulouse", points: 1750, level: "Intermediate" },
+    { name: "Nicolas Garnier", city: "Paris", points: 1600, level: "Intermediate" },
+    { name: "Pauline Renard", city: "Nantes", points: 1420, level: "Intermediate" }
+  ],
+  Regional: [
+    { name: "Marc Bernard", city: "Paris", points: 980, level: "Intermediate" },
+    { name: "Emma Petit", city: "Marseille", points: 870, level: "Intermediate" },
+    { name: "Lucas Martin", city: "Nice", points: 740, level: "Intermediate" },
+    { name: "Sophie Laurent", city: "Lyon", points: 520, level: "Beginner" },
+    { name: "Thomas Roux", city: "Bordeaux", points: 310, level: "Beginner" }
+  ],
+  Junior: [
+    { name: "Lea Bonnet", city: "Paris", points: 1100, level: "Advanced" },
+    { name: "Theo Collin", city: "Lyon", points: 950, level: "Advanced" },
+    { name: "Manon Prevost", city: "Toulouse", points: 780, level: "Intermediate" },
+    { name: "Ethan Rousseau", city: "Marseille", points: 620, level: "Intermediate" },
+    { name: "Celia Morin", city: "Nantes", points: 490, level: "Beginner" }
+  ]
+};
+
+var results = [
+  {
+    tournament: "Paris Open Amateur - April 2026",
+    surface: "Clay",
+    matches: [
+      { round: "Final", p1: "Antoine Girard", p2: "Marc Bernard", score: "6-3, 6-4", winner: 1 },
+      { round: "Semi-Final", p1: "Antoine Girard", p2: "Hugo Blanc", score: "7-5, 6-2", winner: 1 },
+      { round: "Semi-Final", p1: "Marc Bernard", p2: "Nicolas Garnier", score: "6-4, 3-6, 7-5", winner: 1 }
+    ]
+  },
+  {
+    tournament: "Lyon Beginner Cup - March 2026",
+    surface: "Hard",
+    matches: [
+      { round: "Final", p1: "Sophie Laurent", p2: "Thomas Roux", score: "6-2, 6-1", winner: 1 },
+      { round: "Semi-Final", p1: "Sophie Laurent", p2: "Amelie Dubois", score: "6-3, 6-4", winner: 1 },
+      { round: "Semi-Final", p1: "Thomas Roux", p2: "Other Player", score: "6-4, 6-2", winner: 1 }
+    ]
+  }
+];
+
+// -- render functions --
+
+function renderTournaments() {
+  var lf = document.getElementById("tourneyLevel").value;
+  var sf = document.getElementById("tourneySurface").value;
+  var list = document.getElementById("tournamentList");
+  list.innerHTML = "";
+
+  var filtered = [];
+  for (var i = 0; i < tournaments.length; i++) {
+    var t = tournaments[i];
+    if (lf && t.level !== lf) continue;
+    if (sf && t.surface !== sf) continue;
+    filtered.push(t);
+  }
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<p class="empty">No tournaments found for this filter.</p>';
+    return;
+  }
+
+  for (var j = 0; j < filtered.length; j++) {
+    var t = filtered[j];
+    var surfClass = t.surface === "Clay" ? "orange" : t.surface === "Grass" ? "" : "blue";
+    var safe = t.name.replace(/'/g, "");
+    var card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML =
+      '<div class="card-row">' +
+        '<div class="card-info">' +
+          '<h3>' + t.name + '</h3>' +
+          '<p>Date: ' + t.date + '</p>' +
+          '<p>Location: ' + t.city + '</p>' +
+          '<p>Spots left: ' + t.spots + '</p>' +
+          '<div>' +
+            '<span class="badge">' + t.level + '</span>' +
+            '<span class="badge ' + surfClass + '">' + t.surface + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div style="padding-top:4px;">' +
+          '<button onclick="openRegister(\'' + safe + '\')">Register</button>' +
+        '</div>' +
+      '</div>';
+    list.appendChild(card);
+  }
+}
+
+function renderPlayers() {
+  var lf = document.getElementById("playerLevel").value;
+  var cf = document.getElementById("playerCity").value.toLowerCase().trim();
+  var list = document.getElementById("playerList");
+  list.innerHTML = "";
+
+  var filtered = [];
+  for (var i = 0; i < players.length; i++) {
+    var p = players[i];
+    if (lf && p.level !== lf) continue;
+    if (cf && p.city.toLowerCase().indexOf(cf) === -1) continue;
+    filtered.push(p);
+  }
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<p class="empty">No players found.</p>';
+    return;
+  }
+
+  for (var j = 0; j < filtered.length; j++) {
+    var p = filtered[j];
+    var safe = p.name.replace(/'/g, "");
+    var card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML =
+      '<div class="card-row">' +
+        '<div class="card-info">' +
+          '<h3>' + p.name + '</h3>' +
+          '<p>City: ' + p.city + ' | Age: ' + p.age + '</p>' +
+          '<p>Plays: ' + p.hand + '</p>' +
+          '<p style="font-style:italic;color:#888;">"' + p.note + '"</p>' +
+          '<span class="badge">' + p.level + '</span>' +
+        '</div>' +
+        '<div style="padding-top:4px;">' +
+          '<button onclick="openConnect(\'' + safe + '\', \'player\')">Connect</button>' +
+        '</div>' +
+      '</div>';
+    list.appendChild(card);
+  }
+}
+
+function renderCoaches() {
+  var sf = document.getElementById("coachSpec").value;
+  var list = document.getElementById("coachList");
+  list.innerHTML = "";
+
+  var filtered = [];
+  for (var i = 0; i < coaches.length; i++) {
+    var c = coaches[i];
+    if (sf && c.specialty !== sf) continue;
+    filtered.push(c);
+  }
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<p class="empty">No coaches found.</p>';
+    return;
+  }
+
+  for (var j = 0; j < filtered.length; j++) {
+    var c = filtered[j];
+    var safe = c.name.replace(/'/g, "");
+    var certBadge = c.certified ? '<span class="badge">Certified</span>' : '<span class="badge gray">Not certified</span>';
+    var card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML =
+      '<div class="card-row">' +
+        '<div class="card-info">' +
+          '<h3>Coach ' + c.name + '</h3>' +
+          '<p>City: ' + c.city + '</p>' +
+          '<p>Price: ' + c.price + '</p>' +
+          '<p>Experience: ' + c.exp + '</p>' +
+          '<div>' +
+            '<span class="badge blue">' + c.specialty + '</span>' +
+            certBadge +
+          '</div>' +
+        '</div>' +
+        '<div style="padding-top:4px;">' +
+          '<button onclick="openConnect(\'Coach ' + safe + '\', \'coach\')">Contact</button>' +
+        '</div>' +
+      '</div>';
+    list.appendChild(card);
+  }
+}
+
+function renderRankings() {
+  var cat = document.getElementById("rankCat").value;
+  var tbody = document.getElementById("rankingBody");
+  tbody.innerHTML = "";
+  var data = rankings[cat] || [];
+  for (var i = 0; i < data.length; i++) {
+    var r = data[i];
+    var tr = document.createElement("tr");
+    tr.innerHTML =
+      '<td>' + (i + 1) + '</td>' +
+      '<td>' + r.name + '</td>' +
+      '<td>' + r.city + '</td>' +
+      '<td>' + r.points + '</td>' +
+      '<td>' + r.level + '</td>';
+    tbody.appendChild(tr);
+  }
+}
+
+function renderResults() {
+  var list = document.getElementById("resultsList");
+  list.innerHTML = "";
+  for (var i = 0; i < results.length; i++) {
+    var t = results[i];
+    var block = document.createElement("div");
+    block.style.marginBottom = "24px";
+    block.innerHTML = '<h2>' + t.tournament + ' (' + t.surface + ')</h2>';
+
+    for (var j = 0; j < t.matches.length; j++) {
+      var m = t.matches[j];
+      var card = document.createElement("div");
+      card.className = "card";
+      var p1style = m.winner === 1 ? "font-weight:bold;color:#2e7d32;" : "color:#555;";
+      var p2style = m.winner === 2 ? "font-weight:bold;color:#2e7d32;" : "color:#555;";
+      card.innerHTML =
+        '<p style="font-weight:bold;margin-bottom:6px;">' + m.round + '</p>' +
+        '<p style="' + p1style + '">' + m.p1 + (m.winner===1 ? ' (winner)' : '') + '</p>' +
+        '<p style="' + p2style + '">' + m.p2 + (m.winner===2 ? ' (winner)' : '') + '</p>' +
+        '<p style="color:#888;margin-top:4px;">Score: ' + m.score + '</p>';
+      block.appendChild(card);
+    }
+    list.appendChild(block);
+  }
+}
+
+// -- navigation --
+
+function showPage(id) {
+  var pages = document.querySelectorAll(".page");
+  for (var i = 0; i < pages.length; i++) {
+    pages[i].classList.remove("active");
+  }
+  document.getElementById(id).classList.add("active");
+
+  var links = document.querySelectorAll("nav a");
+  var pageNames = ["home", "tournaments", "players", "coaches", "rankings", "results", "profile"];
+  for (var j = 0; j < links.length; j++) {
+    links[j].classList.toggle("active", pageNames[j] === id);
+  }
+
+  if (id === "tournaments") renderTournaments();
+  if (id === "players")     renderPlayers();
+  if (id === "coaches")     renderCoaches();
+  if (id === "rankings")    renderRankings();
+  if (id === "results")     renderResults();
+
+  return false;
+}
+
+// -- modals --
+
+function openConnect(name, type) {
+  document.getElementById("connectTitle").textContent = type === "coach" ? "Contact " + name : "Connect with " + name;
+  document.getElementById("connectSubtitle").textContent = type === "coach"
+    ? "Send a message to ask about lessons."
+    : "Send a message to arrange a hitting session.";
+  openModal("connectModal");
+}
+
+function doConnect() {
+  closeModal("connectModal");
+  document.getElementById("connectMsg").value = "";
+  showToast("Request sent!");
+}
+
+function openRegister(name) {
+  document.getElementById("registerTitle").textContent = "Register for: " + name;
+  openModal("registerModal");
+}
+
+function doRegister() {
+  var name = document.getElementById("regName").value.trim();
+  if (!name) { alert("Please enter your name."); return; }
+  document.getElementById("regName").value = "";
+  document.getElementById("regPhone").value = "";
+  closeModal("registerModal");
+  showToast("You are now registered!");
+}
+
+function doSaveProfile() {
+  var n = document.getElementById("editName").value.trim();
+  var c = document.getElementById("editCity").value.trim();
+  var l = document.getElementById("editLevel").value;
+  if (n) document.getElementById("profileName").textContent = n;
+  if (c) document.getElementById("profileCity").textContent = c;
+  document.getElementById("profileLevel").textContent = l;
+  closeModal("editProfileModal");
+  showToast("Profile saved.");
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add("show");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("show");
+}
+
+document.querySelectorAll(".overlay").forEach(function(el) {
+  el.addEventListener("click", function(e) {
+    if (e.target === el) el.classList.remove("show");
+  });
+});
+
+function showToast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  setTimeout(function() { t.style.display = "none"; }, 2200);
+}
+
+renderTournaments();
+</script>
+</body>
+</html>
